@@ -56,7 +56,7 @@ Ghost cell/halo exchanges are a very common use case in HPC. Providing implement
 ## To pack or not to pack
 It is worthwhile noting that multithreaded packing  (gather/scatter from/to the mesh points into/from the linear communication buffer) becomes mandatory for highly multithreaded architectures. 
 
-The average number of neighbouring ranks in the domain decomposition in this CFD Proxy implementation is between 15 and 30. In a strong scaling setup and for highly multithreaded architectures we hence will have between 8 and 16 threads contributing to a single neighbouring halo/ghost cell. If packing of message buffers is performed by the last contributing thread, instead of full multithreaded message packing (_gs appendix in the figures) by all threads, we observe a very high communication overhead. The implementations are identical otherwise - the only difference here is packing.
+The average number of neighbouring ranks in the domain decomposition in this CFD Proxy implementation is between 15 and 30. In a strong scaling setup and for highly multithreaded architectures we hence will have between 8 and 16 threads contributing to a single neighbouring halo/ghost cell. If packing of message buffers is performed by the last contributing thread, instead of full multithreaded message packing ((gather/scatter), gs appendix in the figures) by all threads, we observe a very high communication overhead. The implementations are identical otherwise - the only difference here is packing.
 
 ![F6 2 mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/PGAS-community-benchmarks/CFD-Proxy/wiki/mpi_bsync_gs.png)
 
