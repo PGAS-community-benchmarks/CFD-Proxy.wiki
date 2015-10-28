@@ -53,6 +53,23 @@ We encourage the readers of this document to improve this benchmark. You may cha
 In any case we  hope and suggest that you do some benchmarking on your own HPC infrastructure.  
 Ghost cell/halo exchanges are a very common use case in HPC. Providing implementations / recipes / blueprints which make optimal use of both the network capabilities and the corresponding API hence appear as a very worthwhile effort, especially since the potential implementation space has become rather large. 
 
+## To pack or not to pack
+It is worthwhile noting that multithreaded packing  (gather/scatter from/to the mesh points into/from the linear communication buffer) becomes mandatory for highly multithreaded architectures. 
+
+The average number of neighbouring ranks in the domain decomposition in this CFD Proxy implementation is between 15 and 30. In a strong scaling setup and for highly multithreaded architectures we hence will have between 8 and 16 threads contributing to a single neighbouring halo/ghost cell. If packing of message buffers is performed by the last contributing thread, instead of full multithreaded message packing (_gs appendix in the figures) by all threads, we observe a very high communication overhead. The implementations are identical otherwise - the only difference here is packing.
+
+![F6 2 mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/csimmend/CFD-Proxy/wiki/mpi_bsync_gs.png)
+
+![F6 2 mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/csimmend/CFD-Proxy/wiki/mpi_async_gs.png)
+
+![F6 2 mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/csimmend/CFD-Proxy/wiki/gaspi_bsync_gs.png)
+![F6 2 mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/csimmend/CFD-Proxy/wiki/gaspi_async_gs.png)
+
+Intuitively this is actually rather straightforward to understand - full multithreaded packing can leverage data locality as well as a homogenous load distribution among the threads. For a comparison to real life, see
+http://www.isc-hpc.com/blog/to-pack-or-not-to-pack.html
+
+We remark that this simple fact invalidates many of the current concepts of MPI-Datatypes. MPI Datatypes will not work well in highly multithreaded environments.
+
 ## Community involvement
 We  encourage the HPC community to provide new patterns or improve existing ones. No restrictions apply for either communication API or programming languages used in these improved patterns. Bonus points are granted for highly scalable implementations which also feature better programmability.
 We are happy to include all those  patterns/implementations in this CFD Proxy Release.
