@@ -49,7 +49,9 @@ On average the number of mesh points shrinks by a factor of 7.5 per multigrid me
 
 ![F6 2 mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/PGAS-community-benchmarks/CFD-Proxy/wiki/Phi_f6_2mio.png)
 
-![F6 31 Mio Mesh Points, Strong Scaling on Xeon Haswell](https://github.com/csimmend/CFD-Proxy/wiki/Haswell_salomon.png)
+Results for Intel Xeon Haswell. Speedup is measured against comm_free_gradients @ 2x12 threads on a dual socket Xeon Haswell node. 
+
+![F6 31 Mio Mesh Points, Strong Scaling on Xeon Haswell](https://github.com/PGAS-community-benchmarks/CFD-Proxy/wiki/Haswell_salomon.png)
 
 We encourage the readers of this document to improve this benchmark. You may change threading modell and communication pattern, data structures,  point or face reordering,  however you like, single threaded, multithreaded, in any programming language or API  – as long as your algorithm / implementation performs the green gauss gradient reconstruction and a subsequent ghost cell exchange of the gradients everything is fine.
 In any case we  hope and suggest that you do some benchmarking on your own HPC infrastructure.  
