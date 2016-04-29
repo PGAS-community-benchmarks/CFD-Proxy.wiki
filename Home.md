@@ -49,7 +49,7 @@ On average the number of mesh points shrinks by a factor of 7.5 per multigrid me
 
 ![F6 2 mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/PGAS-community-benchmarks/CFD-Proxy/wiki/Phi_f6_2mio.png)
 
-Results for Intel Xeon Haswell. Speedup is measured against comm_free_gradients @ 2x12 threads on a dual socket Xeon Haswell node. 
+Results for Intel Xeon Haswell, 31 Mio mesh points, 3V cycle. Speedup is measured vs single-core performance.
 
 ![F6 31 Mio Mesh Points, Strong Scaling on Xeon Haswell](https://github.com/PGAS-community-benchmarks/CFD-Proxy/wiki/Haswell_salomon.png)
 
