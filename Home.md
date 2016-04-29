@@ -45,15 +45,33 @@ The CFD proxy in principle allows to test arbitrary multgrid cycles. We here con
 
 On average the number of mesh points shrinks by a factor of 7.5 per multigrid mesh level. For the F6 mesh with 2 million points and 7680 threads on 32 Xeon Phi cards we hence have around 260 mesh points per thread for the first (finest level) of the mesh, around 24 mesh  points per thread for the next coarser second level of the mesh and around 5 points per thread for the third level of the mesh.  Speedup is measured against comm_free_gradients @ 240 threads on a single Xeon Phi card. 
 
-![F6 31 Mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/csimmend/CFD-Proxy/wiki/Phi_f6_full.png)
+![F6 31 Mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/PGAS-community-benchmarks/CFD-Proxy/wiki/Phi_f6_full.png)
 
-![F6 2 mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/csimmend/CFD-Proxy/wiki/Phi_f6_2mio.png)
+![F6 2 mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/PGAS-community-benchmarks/CFD-Proxy/wiki/Phi_f6_2mio.png)
 
 ![F6 31 Mio Mesh Points, Strong Scaling on Xeon Haswell](https://github.com/csimmend/CFD-Proxy/wiki/Haswell_salomon.png)
 
 We encourage the readers of this document to improve this benchmark. You may change threading modell and communication pattern, data structures,  point or face reordering,  however you like, single threaded, multithreaded, in any programming language or API  – as long as your algorithm / implementation performs the green gauss gradient reconstruction and a subsequent ghost cell exchange of the gradients everything is fine.
 In any case we  hope and suggest that you do some benchmarking on your own HPC infrastructure.  
 Ghost cell/halo exchanges are a very common use case in HPC. Providing implementations / recipes / blueprints which make optimal use of both the network capabilities and the corresponding API hence appear as a very worthwhile effort, especially since the potential implementation space has become rather large. 
+
+## To pack or not to pack
+It is worthwhile noting that multithreaded packing  (gather/scatter from/to the mesh points into/from the linear communication buffer) becomes mandatory for highly multithreaded architectures. 
+
+The average number of neighbouring ranks in the domain decomposition in this CFD Proxy implementation is between 15 and 30. In a strong scaling setup and for highly multithreaded architectures we hence will have between 8 and 16 threads contributing to a single neighbouring halo/ghost cell. If packing of message buffers is performed by the last contributing thread, instead of full multithreaded message packing ((gather/scatter), gs appendix in the figures) by all threads, we observe a very high communication overhead. The implementations are identical otherwise - the only difference here is packing.
+
+![F6 2 mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/PGAS-community-benchmarks/CFD-Proxy/wiki/mpi_bsync_gs.png)
+
+![F6 2 mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/PGAS-community-benchmarks/CFD-Proxy/wiki/mpi_async_gs.png)
+
+![F6 2 mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/PGAS-community-benchmarks/CFD-Proxy/wiki/gaspi_bsync_gs.png)
+
+![F6 2 mio Mesh Points, Strong Scaling on Xeon Phi](https://github.com/PGAS-community-benchmarks/CFD-Proxy/wiki/gaspi_async_gs.png)
+
+Intuitively this is actually rather straightforward to understand - full multithreaded packing can leverage data locality as well as a homogenous load distribution among the threads. For a comparison to real life, see
+http://www.isc-hpc.com/blog/to-pack-or-not-to-pack.html
+
+We remark that this simple fact invalidates many of the current concepts of MPI-Datatypes. MPI Datatypes will not work well in highly multithreaded environments.
 
 ## Community involvement
 We  encourage the HPC community to provide new patterns or improve existing ones. No restrictions apply for either communication API or programming languages used in these improved patterns. Bonus points are granted for highly scalable implementations which also feature better programmability.
